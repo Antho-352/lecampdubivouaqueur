@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Campings en France — Carte &amp; liste complète | Le Camp du Bivouaqueur</title>
+  <meta name="description" content="Carte interactive des campings classés en Île-de-France et liste complète de tous les campings de France, organisée par département. Données officielles Atout France.">
+  <link rel="canonical" href="https://www.lecampdubivouaqueur.fr/campings/">
+
+  <meta property="og:type"        content="website">
+  <meta property="og:locale"      content="fr_FR">
+  <meta property="og:url"         content="https://www.lecampdubivouaqueur.fr/campings/">
+  <meta property="og:title"       content="Campings en France — Carte &amp; liste complète">
+  <meta property="og:description" content="Carte interactive IDF et liste nationale de tous les campings classés de France.">
+  <meta property="og:site_name"   content="Le Camp du Bivouaqueur">
+
+  <link rel="icon" type="image/png" href="/favicon_lecampdubivouaqueur.fr_.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="site-logo" aria-label="Le Camp du Bivouaqueur — Accueil">
+        <img src="/favicon_lecampdubivouaqueur.fr_.png" alt="" width="40" height="40">
+        <div class="site-logo-text">Le camp du bivouaqueur<span>Sport · Nature · Voyage</span></div>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="/">Accueil</a></li>
+          <li><a href="/voyage/">Voyage</a></li>
+          <li><a href="/sport-bien-etre/">Sport &amp; Bien-être</a></li>
+          <li><a href="/campings/" aria-current="page">Campings</a></li>
+          <li><a href="/equipements/">Équipements</a></li>
+          <li><a href="/immobilier/">Immobilier</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===== HERO ===== -->
+    <section class="page-hero page-hero--green">
+      <div class="container page-hero-inner">
+        <div class="page-hero-content">
+          <p class="page-hero-tag">Données officielles Atout France</p>
+          <h1>Campings classés en France</h1>
+          <p class="page-hero-desc">
+            Carte interactive des campings d'Île-de-France et liste complète des campings de France entière,
+            issue des données officielles du classement touristique.
+            <strong id="france-campings-count">—</strong> campings référencés sur le territoire.
+          </p>
+        </div>
+        <nav class="page-hero-anchors" aria-label="Navigation dans la page">
+          <a href="#carte-idf">Carte Île-de-France</a>
+          <a href="#liste-france">Liste France entière</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 1 : CARTE IDF ===== -->
+    <section class="campings-section" id="carte-idf">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Carte des campings — Île-de-France</h2>
+            <p class="section-subtitle">
+              <strong id="campings-count">—</strong> campings classés en IDF.
+              Source : <a href="https://www.data.gouv.fr/datasets/carte-des-campings-classes-idf" target="_blank" rel="noopener">Région Île-de-France</a>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Filtres IDF -->
+        <div class="filters-row">
+          <div class="filter-group">
+            <label class="filter-label">Classement</label>
+            <div class="filter-stars-group">
+              <button class="filter-star active" data-star="all">Tous</button>
+              <button class="filter-star" data-star="1">1 étoile</button>
+              <button class="filter-star" data-star="2">2 étoiles</button>
+              <button class="filter-star" data-star="3">3 étoiles</button>
+              <button class="filter-star" data-star="4">4 étoiles</button>
+              <button class="filter-star" data-star="5">5 étoiles</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="dep-filter">Département IDF</label>
+            <select id="dep-filter" class="filter-select">
+              <option value="">Tous les départements</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="campings-loader" class="campings-loader">Chargement de la carte...</div>
+        <div id="campings-map" aria-label="Carte des campings Île-de-France"></div>
+
+        <p class="map-legend">
+          <span class="legend-dot" style="background:#888888">1</span> 1 étoile &nbsp;
+          <span class="legend-dot" style="background:#48762e">2</span> 2 étoiles &nbsp;
+          <span class="legend-dot" style="background:#2a7ab5">3</span> 3 étoiles &nbsp;
+          <span class="legend-dot" style="background:#d4820a">4</span> 4 étoiles &nbsp;
+          <span class="legend-dot" style="background:#b8480a">5</span> 5 étoiles
+        </p>
+
+        <div id="campings-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 2 : LISTE FRANCE ===== -->
+    <section class="campings-section campings-section--alt" id="liste-france">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Liste complète — France entière</h2>
+            <p class="section-subtitle">
+              Tous les campings classés de France, organisés par département.
+              Source : <a href="https://www.data.gouv.fr/fr/datasets/hebergements-classes-en-france/" target="_blank" rel="noopener">Atout France via data.gouv.fr</a>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Filtres France -->
+        <div class="filters-row">
+          <div class="filter-group">
+            <label class="filter-label" for="france-dep-filter">Département</label>
+            <select id="france-dep-filter" class="filter-select">
+              <option value="">Tous les départements</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="france-search">Recherche</label>
+            <input type="search" id="france-search" class="filter-input"
+                   placeholder="Nom du camping ou commune..." autocomplete="off">
+          </div>
+        </div>
+
+        <div id="france-loader" class="campings-loader">Chargement de la liste nationale...</div>
+        <div id="france-campings-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Source -->
+    <aside class="data-source container">
+      <p>
+        Données carte : <a href="https://www.data.gouv.fr/datasets/carte-des-campings-classes-idf" target="_blank" rel="noopener">Région Île-de-France — data.gouv.fr</a> — Licence Ouverte v2.0. &nbsp;|&nbsp;
+        Données liste : <a href="https://www.data.gouv.fr/fr/datasets/r/3ce290bf-07ec-4d63-b12b-d0496193a535" target="_blank" rel="noopener">Atout France — data.gouv.fr</a> — Licence Ouverte v2.0.
+      </p>
+    </aside>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="site-logo-text">Le camp du bivouaqueur<span>Sport · Nature · Voyage</span></div>
+          <p class="footer-tagline">Un espace dédié aux aventuriers du quotidien.</p>
+          <p class="footer-email"><a href="mailto:contact@lecampdubivouaqueur.fr">contact@lecampdubivouaqueur.fr</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Rubriques</h4>
+          <ul>
+            <li><a href="/voyage/">Voyage</a></li>
+            <li><a href="/sport-bien-etre/">Sport &amp; Bien-être</a></li>
+            <li><a href="/campings/">Campings</a></li>
+            <li><a href="/equipements/">Équipements</a></li>
+            <li><a href="/immobilier/">Immobilier</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Informations</h4>
+          <ul>
+            <li><a href="/mentions-legales/">Mentions légales</a></li>
+            <li><a href="/plan-du-site/">Plan du site</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Le camp du bivouaqueur — Tous droits réservés</p>
+        <div class="footer-legal">
+          <a href="/mentions-legales/">Mentions légales</a>
+          <span aria-hidden="true">·</span>
+          <a href="/plan-du-site/">Plan du site</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/main.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN2GqIk=" crossorigin defer></script>
+  <script src="/assets/js/campings.js" defer></script>
+  <script src="/assets/js/campings-france.js" defer></script>
+
+</body>
+</html>
